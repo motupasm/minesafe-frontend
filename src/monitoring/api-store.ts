@@ -14,18 +14,27 @@ type ApiState = {
   access: string | null;
   refresh: string | null;
   username: string | null;
+
   alerts: MineAlert[];
+
   sensors: MineSensor[];
   sensorsLastSynced: string | null;
+  latestReadings: Record<string, SensorReading | null>;
+
   readings: SensorReading[];
   readingsSerial: string | null;
+
   loading: boolean;
   error: string | null;
   lastSynced: string | null;
+
   login: (username: string, password: string) => Promise<void>;
   logout: () => void;
+
   syncAlerts: () => Promise<void>;
   syncSensors: () => Promise<void>;
+  syncSensorReadings: () => Promise<void>;
+
   acknowledge: (id: string) => Promise<void>;
   resolve: (id: string) => Promise<void>;
   loadReadings: (serial: string) => Promise<void>;
@@ -96,8 +105,10 @@ export const useApiStore = create<ApiState>((set, get) => ({
   username: null,
 
   alerts: [],
+
   sensors: [],
   sensorsLastSynced: null,
+  latestReadings: {},
 
   readings: [],
   readingsSerial: null,
@@ -161,13 +172,19 @@ export const useApiStore = create<ApiState>((set, get) => ({
       access: null,
       refresh: null,
       username: null,
+
       alerts: [],
+
       sensors: [],
       sensorsLastSynced: null,
+      latestReadings: {},
+
       readings: [],
       readingsSerial: null,
+
       lastSynced: null,
       error: null,
+      loading: false,
     });
   },
 
@@ -210,7 +227,10 @@ export const useApiStore = create<ApiState>((set, get) => ({
       set({
         sensors: unwrapList(payload),
         sensorsLastSynced: new Date().toISOString(),
+        error: null,
       });
+
+      await get().syncSensorReadings();
     } catch (error) {
       set({
         error: error instanceof Error
@@ -218,6 +238,53 @@ export const useApiStore = create<ApiState>((set, get) => ({
           : "Could not load sensors.",
       });
     }
+  },
+
+  syncSensorReadings: async () => {
+    const token = get().access;
+    if (!token) return;
+
+    const sensors = get().sensors;
+
+    const entries = await Promise.all(
+      sensors.map(async (sensor) => {
+        try {
+          const payload = await authorizedRequest<
+            SensorReading[] | { results?: SensorReading[] }
+          >(
+            `/api/sensors/${encodeURIComponent(sensor.serial_number)}/readings/`,
+          );
+
+          const sensorReadings = unwrapList(payload);
+
+          const latest = sensorReadings
+            .filter((reading) =>
+              Number.isFinite(
+                new Date(
+                  reading.recorded_at || reading.received_at || "",
+                ).getTime(),
+              ),
+            )
+            .sort(
+              (a, b) =>
+                new Date(
+                  b.recorded_at || b.received_at || "",
+                ).getTime() -
+                new Date(
+                  a.recorded_at || a.received_at || "",
+                ).getTime(),
+            )[0] ?? null;
+
+          return [sensor.serial_number, latest] as const;
+        } catch {
+          return [sensor.serial_number, null] as const;
+        }
+      }),
+    );
+
+    set({
+      latestReadings: Object.fromEntries(entries),
+    });
   },
 
   acknowledge: async (id) => {
@@ -277,8 +344,10 @@ export const useApiStore = create<ApiState>((set, get) => ({
         `/api/sensors/${encodeURIComponent(serial)}/readings/`,
       );
 
+      const sensorReadings = unwrapList(payload);
+
       set({
-        readings: unwrapList(payload),
+        readings: sensorReadings,
         readingsSerial: serial,
         loading: false,
         error: null,

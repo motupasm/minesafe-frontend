@@ -36,25 +36,55 @@ type SensorRegistration = {
 };
 
 const SENSOR_REGISTRY: Record<string, SensorRegistration> = {
+  // Level 1
+  "L1:proto-gd-01": {
+    serial: "CO-003",
+    sensorType: "Carbon monoxide",
+    mappedZone: { name: "Crosscut junction", code: "L1-J1" },
+  },
+  "L1:proto-gd-02": {
+    serial: "O2-003",
+    sensorType: "Oxygen",
+    mappedZone: { name: "Mining chamber", code: "L1-C1" },
+  },
+  "L1:proto-gd-03": {
+    serial: "CH4-001",
+    sensorType: "Methane",
+    mappedZone: { name: "Shaft station", code: "L1-ST1" },
+  },
+
+  // Level 2
   "L2:l2-gd-01": {
     serial: "O2-001",
     sensorType: "Oxygen",
-    mappedZone: { name: "Northern extraction bay", code: "L2-C1" },
+    mappedZone: { name: "West development junction", code: "L2-J1" },
   },
   "L2:l2-gd-02": {
     serial: "CO-001",
     sensorType: "Carbon monoxide",
     mappedZone: { name: "Northern extraction bay", code: "L2-C1" },
   },
+  "L2:l2-gd-03": {
+    serial: "CH4-002",
+    sensorType: "Methane",
+    mappedZone: { name: "Eastern shaft station", code: "L2-ST1" },
+  },
+
+  // Level 3
   "L3:l3-gd-01": {
     serial: "CO-002",
     sensorType: "Carbon monoxide",
-    mappedZone: { name: "Deep production chamber", code: "L3-C1" },
+    mappedZone: { name: "South decline junction", code: "L3-J1" },
   },
   "L3:l3-gd-02": {
     serial: "O2-002",
     sensorType: "Oxygen",
     mappedZone: { name: "Deep production chamber", code: "L3-C1" },
+  },
+  "L3:l3-gd-03": {
+    serial: "CH4-003",
+    sensorType: "Methane",
+    mappedZone: { name: "Deep shaft station", code: "L3-ST1" },
   },
 };
 
