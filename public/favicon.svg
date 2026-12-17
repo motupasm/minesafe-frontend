@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="MineSafe">
+  <rect width="32" height="32" rx="4" fill="#0c0e11"/>
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="3.4" fill="none" stroke="#2a3138" stroke-width="1.5"/>
+  <text x="16" y="17.2" text-anchor="middle" dominant-baseline="central" fill="#d5d9e0" font-family="ui-monospace, 'IBM Plex Mono', monospace" font-size="13" font-weight="600">MS</text>
+</svg>
