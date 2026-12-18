@@ -12,7 +12,8 @@ import { noise, voidDistance } from "./field.ts";
 import { surfaceNets, type Grid } from "./surface-nets.ts";
 
 const CELL = Number(process.env.MINE_CELL ?? 0.25); // metres; smaller = more detail
-const OUT = `public/mine/${levelId === "L1" ? "prototype" : `prototype-${levelId.toLowerCase()}`}.glb`;
+const variant = process.env.MINE_VARIANT === "mobile" ? "-mobile" : "";
+const OUT = `public/mine/${levelId === "L1" ? "prototype" : `prototype-${levelId.toLowerCase()}`}${variant}.glb`;
 const started = Date.now();
 
 const [nx, ny, nz] = [0, 1, 2].map((i) => Math.round((DOMAIN.max[i] - DOMAIN.min[i]) / CELL) + 1);

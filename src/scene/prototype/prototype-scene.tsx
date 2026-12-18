@@ -73,8 +73,16 @@ function createRockTextureMaps() {
 }
 
 function Rock({ levelId }: { levelId: LevelId }) {
-  const modelPath =
-    levelId === "L1" ? "/mine/prototype.glb" : `/mine/prototype-${levelId.toLowerCase()}.glb`;
+  const viewportWidth = useThree((state) => state.size.width);
+  const isMobile = viewportWidth < 768;
+
+  const modelPath = isMobile
+    ? levelId === "L1"
+      ? "/mine/prototype-mobile.glb"
+      : `/mine/prototype-${levelId.toLowerCase()}-mobile.glb`
+    : levelId === "L1"
+      ? "/mine/prototype.glb"
+      : `/mine/prototype-${levelId.toLowerCase()}.glb`;
 
   const { scene } = useGLTF(modelPath);
   const textures = useMemo(createRockTextureMaps, []);
@@ -454,7 +462,6 @@ function Measure() {
 const button =
   "shrink-0 rounded-md border border-white/10 px-2.5 py-2 text-[11px] font-medium shadow-lg";
 
-
 function Overlay({ levelId }: { levelId: LevelId }) {
   const { view, setView, measuring, result, startMeasure } = useProtoView();
 
@@ -482,9 +489,7 @@ function Overlay({ levelId }: { levelId: LevelId }) {
             aria-pressed={view === id}
             onClick={() => setView(id)}
             className={`${button} ${
-              view === id
-                ? "bg-[#d8e0e1] text-[#101619]"
-                : "bg-[#101619]/90 text-[#c4cecf]"
+              view === id ? "bg-[#d8e0e1] text-[#101619]" : "bg-[#101619]/90 text-[#c4cecf]"
             }`}
           >
             {text}
@@ -509,13 +514,13 @@ function Overlay({ levelId }: { levelId: LevelId }) {
 
       {result && (
         <p className="w-fit rounded bg-[#101619]/90 px-2 py-1 font-mono text-[10px] text-[#c4cecf]">
-          {result.fps} fps, {result.triangles.toLocaleString("en")} triangles, {result.calls} draw calls
+          {result.fps} fps, {result.triangles.toLocaleString("en")} triangles, {result.calls} draw
+          calls
         </p>
       )}
     </div>
   );
 }
-
 
 export default function PrototypeScene() {
   const levelId = useMapUi((s) => s.levelId);
